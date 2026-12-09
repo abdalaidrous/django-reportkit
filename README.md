@@ -177,6 +177,42 @@ Raise `PermissionDenied` or `Http404` from `request_context` to refuse a request
 Errors are logged with their traceback; users see a short message (filters, size, unavailable format, or a generic
 failure), never a server error page.
 
+## Export options per report
+
+Each format starts from its own pyreportkit options ("Excel (data)" is `mode="data", streaming=True`; PDF uses the
+`PDF_WORKERS` setting), and a report can add its own on top. "Excel (data)" sheets have an AutoFilter and a frozen
+header row by default (the formatted "xlsx" layout has neither); turn them off on the report class:
+
+```python
+class MovementReport(ModelReport):
+    excel_auto_filter = False      # no AutoFilter on the header row
+    excel_freeze_header = False    # the header row scrolls with the data
+```
+
+For any other option, override `export_options(format_name)` and return
+[`ExcelOptions`](https://pypi.org/project/pyreportkit/) or `PdfOptions` fields; they are merged over the format's
+defaults. pyreportkit validates the result, so an invalid combination (for example `streaming=True` for the formatted
+"xlsx") raises instead of being corrected. Word and HTML exports take no options.
+
+```python
+    def export_options(self, format_name):
+        options = super().export_options(format_name)
+        if format_name == "xlsx-data":
+            options["sheet_name"] = "Movements"
+        return options
+```
+
+The same options apply to direct downloads and background jobs. While a document is built for a download,
+`self.export_format` names the format (`"pdf"`, `"xlsx-data"`, ...); it is `None` for the preview and HTML pages, so a
+report can lay out differently per format:
+
+```python
+    def build(self, builder, table):
+        if self.export_format == "xlsx-data":         # a plain data sheet
+            return builder.add(table)
+        return builder.header(company_identity(), repeat=True).add(table).page_number()
+```
+
 ## Settings
 
 ```python

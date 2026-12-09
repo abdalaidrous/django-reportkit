@@ -67,3 +67,30 @@ class AccountScopedReport(MovementReport):
 
     def prepare_row(self, row):
         return {**row, "voucher": f"V-{row['voucher']}"}
+
+
+class PlainExcelReport(MovementReport):
+    """
+    Excel exports without AutoFilter or frozen header; remembers the export format each document was built for.
+    Not registered, so the generic report list is unchanged.
+    """
+
+    slug = "plain-movements"
+    excel_auto_filter = False
+    excel_freeze_header = False
+    built_for = []
+
+    def build(self, builder, table):
+        type(self).built_for.append(self.export_format)
+        return super().build(builder, table)
+
+
+class StreamingFormattedReport(MovementReport):
+    """
+    Asks for a streaming formatted workbook, which ExcelOptions refuses.
+    """
+
+    slug = "streaming-formatted-movements"
+
+    def export_options(self, format_name):
+        return {**super().export_options(format_name), "streaming": True}

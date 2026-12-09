@@ -187,6 +187,91 @@ class TestExport:
         assert client.get(response["Location"]).status_code == 200
 
 
+class TestExportOptions:
+    """
+    Reports choose their export options per format (export_options, excel_auto_filter, excel_freeze_header) and see
+    the format being produced (export_format), the same in direct and background exports.
+    """
+
+    @pytest.fixture(autouse=True)
+    def forget_built_formats(self):
+        from tests.reportapp.reports import PlainExcelReport
+
+        PlainExcelReport.built_for = []
+
+    def sheet(self, content):
+        """
+        Return the last worksheet (the data sheet) of an exported workbook.
+        """
+        openpyxl = pytest.importorskip("openpyxl")
+        return openpyxl.load_workbook(io.BytesIO(content)).worksheets[-1]
+
+    def test_default_data_sheet_keeps_its_filter_and_frozen_header(self, client, movements):
+        sheet = self.sheet(TestExport().download(client.get(reverse("movement-report-export", kwargs={"format": "xlsx-data"}))))
+        assert sheet.auto_filter.ref == "A1:D7" and sheet.freeze_panes == "A2"
+
+    def test_direct_export_without_filter_or_frozen_header(self, client, movements):
+        from tests.reportapp.reports import PlainExcelReport
+
+        sheet = self.sheet(TestExport().download(client.get(reverse("plain-movements-export", kwargs={"format": "xlsx-data"}))))
+        assert sheet.auto_filter.ref is None and sheet.freeze_panes is None and sheet.max_row >= 6
+        assert PlainExcelReport.built_for == ["xlsx-data"]
+
+    def test_background_export_uses_the_same_options(self, movements):
+        from django_reportkit.exports import get_format
+        from django_reportkit.jobs.service import ReportJobs
+        from tests.reportapp.reports import PlainExcelReport
+
+        pytest.importorskip("openpyxl")
+        report = PlainExcelReport(ReportParams(language="ar"))
+        job = ReportJobs.create(report, get_format(report, "xlsx-data"), report.count())
+        ReportJobs.run(job.pk)
+        job.refresh_from_db()
+        assert job.status == ReportJob.Status.DONE
+        with job_storage().open(job.file) as stored:
+            sheet = self.sheet(stored.read())
+        assert sheet.auto_filter.ref is None and sheet.freeze_panes is None
+        assert PlainExcelReport.built_for == ["xlsx-data"]
+
+    def test_options_merge_over_the_format_defaults(self):
+        from django_reportkit.exports import FORMATS
+
+        pytest.importorskip("openpyxl")
+        options = FORMATS["xlsx-data"].options({"auto_filter": False, "sheet_name": "Data"})["options"]
+        assert (options.mode, options.streaming, options.auto_filter, options.freeze_header, options.sheet_name) == ("data", True, False, True, "Data")
+        assert FORMATS["xlsx"].options(MovementReport().export_options("xlsx"))["options"].mode == "formatted"
+
+    def test_invalid_combination_raises_clearly(self, movements):
+        from reportkit.exporters.excel import ExcelExportError
+
+        from django_reportkit.exports import ExportRunner, get_format
+        from tests.reportapp.reports import StreamingFormattedReport
+
+        report = StreamingFormattedReport(ReportParams())
+        with pytest.raises(ExcelExportError, match="streaming"):
+            ExportRunner.to_temporary_file(report, get_format(report, "xlsx"))
+
+    def test_formats_without_options_refuse_them(self):
+        from django.core.exceptions import ImproperlyConfigured
+
+        from django_reportkit.exports import FORMATS
+
+        assert FORMATS["docx"].options() == {} and FORMATS["html"].options({}) == {}
+        with pytest.raises(ImproperlyConfigured, match="docx"):
+            FORMATS["docx"].options({"auto_filter": False})
+
+    def test_export_format_is_none_outside_exports(self, client, movements):
+        from tests.reportapp.reports import PlainExcelReport
+
+        assert client.get(reverse("plain-movements-preview")).status_code == 200
+        report = PlainExcelReport(ReportParams())
+        report.html()
+        with report.exporting("pdf"):
+            assert report.export_format == "pdf"
+        assert report.export_format is None
+        assert PlainExcelReport.built_for == [None, None]
+
+
 class TestJobs:
 
     def job(self, **fields):
