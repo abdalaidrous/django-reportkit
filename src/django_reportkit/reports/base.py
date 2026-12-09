@@ -2,14 +2,14 @@ from abc import ABC, abstractmethod
 from contextlib import contextmanager
 
 from ..conf import reportkit_settings
-from .mixins import ReportAccessMixin, ReportDocumentMixin, ReportFilterMixin
+from .mixins import ReportAccessMixin, ReportDocumentMixin, ReportExportMixin, ReportFilterMixin
 from .params import ReportParams
 
 
 FORMATS = ("pdf", "xlsx", "xlsx-data", "docx")
 
 
-class Report(ReportAccessMixin, ReportFilterMixin, ReportDocumentMixin, ABC):
+class Report(ReportAccessMixin, ReportFilterMixin, ReportDocumentMixin, ReportExportMixin, ABC):
     """
     Abstract report: subclasses provide prepared rows, their count and optionally totals; this class builds a
     ReportKit document for previews, downloads and background exports. Instances are built from ReportParams, so the

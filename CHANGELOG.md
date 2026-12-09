@@ -3,6 +3,22 @@
 All notable changes to django-reportkit. The format follows [Keep a Changelog](https://keepachangelog.com/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-09
+
+### Added
+
+- Reports choose their export options: `Report.export_options(format_name)` returns `ExcelOptions` or `PdfOptions`
+  fields merged over the format's defaults, in direct downloads and background jobs alike. pyreportkit validates the
+  result, so an invalid combination raises instead of being corrected; Word and HTML exports refuse options.
+- `excel_auto_filter` and `excel_freeze_header` on the report class (both `True`) turn the AutoFilter and the frozen
+  header row of "Excel (data)" exports on or off (the formatted "xlsx" layout has neither).
+- `Report.export_format`: the format being produced while a download's document is built (`None` for the preview and
+  HTML pages), so a report can lay out a data sheet differently from its PDF or Word layout.
+
+### Changed
+
+- Requires pyreportkit 0.2.2 or later (the `auto_filter` and `freeze_header` Excel options).
+
 ## [0.3.2] - 2026-11-24
 
 ### Added
@@ -75,6 +91,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   one-page HTML documents (`X-Report-*` headers) and exports; per-report `Report.api_urls()`.
 - Friendly error messages and JSON errors with stable codes; details go to the `django_reportkit` logger.
 
+[0.3.3]: https://github.com/abdalaidrous/django-reportkit/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/abdalaidrous/django-reportkit/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/abdalaidrous/django-reportkit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/abdalaidrous/django-reportkit/compare/v0.2.0...v0.3.0

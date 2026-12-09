@@ -12,10 +12,12 @@ class ExportRunner:
     @staticmethod
     def write(report, format, target):
         """
-        Export the report to a path or a binary stream in its language.
+        Export the report to a path or a binary stream in its language, with the options it chose for the format; the
+        report knows the format (export_format) while its document is built and written.
         """
-        with override(report.params.language):
-            ReportExport.export_to(report.document(), format.exporter, target, report.context(), **format.options())
+        with override(report.params.language), report.exporting(format.name):
+            options = format.options(report.export_options(format.name))
+            ReportExport.export_to(report.document(), format.exporter, target, report.context(), **options)
 
     @classmethod
     def to_temporary_file(cls, report, format):
