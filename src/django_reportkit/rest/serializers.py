@@ -89,6 +89,7 @@ def report_data(report_class, request):
         "title": report.get_title(),
         "formats": available_formats(report_class.formats),
         "filters": filters_data(report_class),
+        "show_filters": report.filters_shown,
         "preview_url": generic_url(request, "preview", report=slug),
         "html_url": generic_url(request, "html", report=slug),
     }
@@ -169,6 +170,7 @@ def report_meta(report, request):
         "columns": columns_data(report),
         "totals": report.get_totals(),
         "filters": report.params.data,
+        "show_filters": report.filters_shown,
         "downloads": downloads_data(report, request),
     }
 

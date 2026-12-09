@@ -2,6 +2,7 @@ from functools import cached_property
 
 from django.contrib.auth import get_user_model
 
+from ...conf import reportkit_settings
 from ...errors.exceptions import ReportFilterError
 
 
@@ -10,6 +11,16 @@ class ReportFilterMixin:
     Resolve the requesting user, bind the filter form and expose the validated filter values.
     """
     filter_form = None
+    # Show the filters to the reader (the preview form, the Excel AutoFilter); None follows the SHOW_FILTERS setting.
+    # Hiding them never stops the filter values in the query from narrowing the report.
+    show_filters = None
+
+    @property
+    def filters_shown(self):
+        """
+        Return whether the filters are shown: the report's show_filters, or the SHOW_FILTERS setting when None.
+        """
+        return reportkit_settings.SHOW_FILTERS if self.show_filters is None else self.show_filters
 
     @cached_property
     def user(self):

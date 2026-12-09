@@ -105,6 +105,17 @@ class TestPreview:
         assert response.status_code == 400
         assert response.context["form"].errors
 
+    @override_settings(REPORTKIT={"SHOW_FILTERS": False})
+    def test_hidden_filters_leave_the_form_out_but_still_narrow_the_rows(self, client, movements):
+        response = client.get(reverse("movement-report-preview"), {"account": "missing-account"})
+        assert response.status_code == 200 and response.context["form"] is None
+        assert b'class="rk-filters"' not in response.content and b'name="date_from"' not in response.content
+        assert "000001" not in response.context["document"]
+
+    def test_filters_are_shown_by_default(self, client, movements):
+        response = client.get(reverse("movement-report-preview"))
+        assert b'name="date_from"' in response.content and MovementReport().filters_shown is True
+
     def test_login_is_required_by_default(self, movements):
         from django.test import Client
 
@@ -232,6 +243,20 @@ class TestExportOptions:
             sheet = self.sheet(stored.read())
         assert sheet.auto_filter.ref is None and sheet.freeze_panes is None
         assert PlainExcelReport.built_for == ["xlsx-data"]
+
+    @override_settings(REPORTKIT={"SHOW_FILTERS": False, "EXCEL_FREEZE_HEADER": False})
+    def test_settings_hide_the_filter_and_frozen_header_for_every_report(self, client, movements):
+        sheet = self.sheet(TestExport().download(client.get(reverse("movement-report-export", kwargs={"format": "xlsx-data"}))))
+        assert sheet.auto_filter.ref is None and sheet.freeze_panes is None and sheet.max_row >= 6
+
+    @override_settings(REPORTKIT={"SHOW_FILTERS": False})
+    def test_report_choice_wins_over_the_settings(self):
+        report = MovementReport()
+        assert report.export_options("xlsx-data") == {"auto_filter": False, "freeze_header": True}
+        report.show_filters = True
+        assert report.export_options("xlsx-data")["auto_filter"] is True
+        report.show_filters, report.excel_auto_filter = False, True
+        assert report.export_options("xlsx-data")["auto_filter"] is True
 
     def test_options_merge_over_the_format_defaults(self):
         from django_reportkit.exports import FORMATS

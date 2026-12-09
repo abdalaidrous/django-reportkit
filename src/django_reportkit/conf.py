@@ -13,6 +13,11 @@ DEFAULTS = {
     "JOB_TTL_HOURS": 24,
     "STATUS_POLL_SECONDS": 3,
     "PDF_WORKERS": 1,
+    # Show the filters in every format for every report: the filter form on the preview page and the AutoFilter of
+    # "Excel (data)" sheets (HTML, PDF and Word documents carry no filters). A report's show_filters wins.
+    "SHOW_FILTERS": True,
+    # Freeze the header row of "Excel (data)" sheets for every report; a report's excel_freeze_header wins.
+    "EXCEL_FREEZE_HEADER": True,
 }
 
 
