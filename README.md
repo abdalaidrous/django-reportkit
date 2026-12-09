@@ -181,7 +181,14 @@ failure), never a server error page.
 
 Each format starts from its own pyreportkit options ("Excel (data)" is `mode="data", streaming=True`; PDF uses the
 `PDF_WORKERS` setting), and a report can add its own on top. "Excel (data)" sheets have an AutoFilter and a frozen
-header row by default (the formatted "xlsx" layout has neither); turn them off on the report class:
+header row by default (the formatted "xlsx" layout has neither). Turn them off for every report in settings
+(`SHOW_FILTERS` is described under [Hiding the filters](#hiding-the-filters)):
+
+```python
+REPORTKIT = {"SHOW_FILTERS": False, "EXCEL_FREEZE_HEADER": False}
+```
+
+or for one report on its class, which wins over the settings (the default `None` follows them):
 
 ```python
 class MovementReport(ModelReport):
@@ -213,6 +220,20 @@ report can lay out differently per format:
         return builder.header(company_identity(), repeat=True).add(table).page_number()
 ```
 
+## Hiding the filters
+
+One setting hides the filters in every format for every report:
+
+```python
+REPORTKIT = {"SHOW_FILTERS": False}
+```
+
+The preview page then has no filter form, and "Excel (data)" sheets have no AutoFilter. HTML, PDF, Word and the
+formatted "xlsx" never carry the filters, so they need nothing. The REST API reports `show_filters` (in the report
+list and in each page) so a client can hide its own form. Hiding is presentation only: filter values in the query
+still narrow the report. One report can choose for itself with `show_filters = True` or `False` on its class, and
+`excel_auto_filter` still wins for its Excel sheets.
+
 ## Settings
 
 ```python
@@ -227,6 +248,8 @@ REPORTKIT = {
     "JOB_TTL_HOURS": 24,
     "STATUS_POLL_SECONDS": 3,
     "PDF_WORKERS": 1,                                                 # pyreportkit parallel PDF layout
+    "SHOW_FILTERS": True,                                             # filters in every format, every report
+    "EXCEL_FREEZE_HEADER": True,                                      # "Excel (data)" frozen header, every report
 }
 ```
 

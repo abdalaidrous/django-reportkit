@@ -3,6 +3,21 @@
 All notable changes to django-reportkit. The format follows [Keep a Changelog](https://keepachangelog.com/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.4] - 2026-12-09
+
+### Added
+
+- `SHOW_FILTERS` setting (`True`) hides the filters in every format for every report at once: the filter form of the
+  preview page and the AutoFilter of "Excel (data)" sheets (HTML, PDF, Word and the formatted "xlsx" carry no
+  filters). `Report.show_filters` (`None` follows the setting) lets one report choose, and the REST API reports
+  `show_filters` in the report list and in each page. Hiding never stops filter values from narrowing the report.
+- `EXCEL_FREEZE_HEADER` setting (`True`) unfreezes the header row of "Excel (data)" sheets for every report.
+
+### Changed
+
+- `excel_auto_filter` and `excel_freeze_header` default to `None`, which follows `show_filters` and
+  `EXCEL_FREEZE_HEADER`; a report that sets them still wins, so existing projects see no change.
+
 ## [0.3.3] - 2026-12-09
 
 ### Added

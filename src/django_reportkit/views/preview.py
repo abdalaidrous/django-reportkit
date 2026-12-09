@@ -56,7 +56,7 @@ class ReportPreviewView(ReportViewMixin, View):
         """
         return {
             "report": report,
-            "form": report.form,
+            "form": report.form if report.filters_shown else None,
             "page_obj": page,
             "document": document,
             "query": report.params.urlencode(),

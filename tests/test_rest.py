@@ -224,6 +224,16 @@ class TestClientPageSizeAndFilters:
         response = ReportViewSet.as_view({"get": "html"}, pagination_class=LimitOffsetPagination)(request, report="movement-report")
         assert response["X-Report-Count"] == "5" and not response.has_header("X-Report-Page")
 
+    def test_show_filters_follows_the_setting(self, api, movements):
+        from django.test import override_settings
+
+        report = next(item for item in api.get(reverse("django_reportkit_api:reports")).json() if item["slug"] == "movement-report")
+        assert report["show_filters"] is True
+        with override_settings(REPORTKIT={"SHOW_FILTERS": False}):
+            report = next(item for item in api.get(reverse("django_reportkit_api:reports")).json() if item["slug"] == "movement-report")
+            assert report["show_filters"] is False
+            assert api.get(reverse("movement-report-api-preview")).json()["show_filters"] is False
+
     def test_report_list_describes_the_filters(self, api, movements):
         report = next(item for item in api.get(reverse("django_reportkit_api:reports")).json() if item["slug"] == "movement-report")
         assert report["filters"] == [
