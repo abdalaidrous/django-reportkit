@@ -3,6 +3,19 @@
 All notable changes to django-reportkit. The format follows [Keep a Changelog](https://keepachangelog.com/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-10
+
+### Added
+
+- CSV export: the `"csv"` format (`text/csv`, pyreportkit's `CsvExporter`) writes the report table with its totals row
+  in UTF-8 with a BOM. It is in the default `Report.formats`, works in the HTML and REST views and in background jobs,
+  and takes `CsvOptions` fields from `export_options("csv")`. `DIRECT_LIMITS["csv"]` is 100,000 rows and
+  `MAX_ROWS["csv"]` is `None`.
+
+### Changed
+
+- Requires pyreportkit 0.3.0 or later (the CSV exporter).
+
 ## [0.3.4] - 2026-12-09
 
 ### Added

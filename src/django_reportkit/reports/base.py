@@ -6,7 +6,7 @@ from .mixins import ReportAccessMixin, ReportDocumentMixin, ReportExportMixin, R
 from .params import ReportParams
 
 
-FORMATS = ("pdf", "xlsx", "xlsx-data", "docx")
+FORMATS = ("pdf", "xlsx", "xlsx-data", "docx", "csv")
 
 
 class Report(ReportAccessMixin, ReportFilterMixin, ReportDocumentMixin, ReportExportMixin, ABC):

@@ -16,7 +16,7 @@ class MovementReport(ModelReport):
     model = Movement
     filter_form = MovementFilterForm
     filter_lookups = {"date_from": "date__gte", "account": "account__name"}
-    formats = ("pdf", "xlsx", "xlsx-data", "docx", "html")
+    formats = ("pdf", "xlsx", "xlsx-data", "docx", "html", "csv")
     paginate_by = 2
     columns = (
         Column("voucher", "رقم السند"),

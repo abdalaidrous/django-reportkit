@@ -4,9 +4,9 @@ DEFAULTS = {
     "PAGINATE_BY": 50,
     "MAX_PAGE_SIZE": 100,  # The largest ?page_size= a client may ask for.
     # Rows above which a format is generated in the background instead of during the request; None never moves it.
-    "DIRECT_LIMITS": {"pdf": 2000, "docx": 2000, "xlsx": 20000, "xlsx-data": 100000, "html": 5000},
+    "DIRECT_LIMITS": {"pdf": 2000, "docx": 2000, "xlsx": 20000, "xlsx-data": 100000, "html": 5000, "csv": 100000},
     # Rows above which a format is refused with a suggestion to use another one; None has no limit.
-    "MAX_ROWS": {"pdf": 50000, "docx": 50000, "xlsx": 100000, "xlsx-data": None, "html": 20000},
+    "MAX_ROWS": {"pdf": 50000, "docx": 50000, "xlsx": 100000, "xlsx-data": None, "html": 20000, "csv": None},
     "JOB_BACKEND": "django_reportkit.jobs.backends.ThreadBackend",
     "JOB_STORAGE": "default",  # A key of settings.STORAGES.
     "JOB_DIRECTORY": "reports",

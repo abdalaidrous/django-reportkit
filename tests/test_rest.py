@@ -73,8 +73,12 @@ class TestExportApi:
         response = api.get(reverse("movement-report-api-export", kwargs={"export_format": "html"}))
         assert response.status_code == 200 and "000005" in download(response).decode("utf-8")
 
-    def test_unknown_format_is_json(self, api, movements):
+    def test_csv_export_is_the_file(self, api, movements):
         response = api.get(reverse("movement-report-api-export", kwargs={"export_format": "csv"}))
+        assert response.status_code == 200 and "000005" in download(response).decode("utf-8-sig")
+
+    def test_unknown_format_is_json(self, api, movements):
+        response = api.get(reverse("movement-report-api-export", kwargs={"export_format": "rtf"}))
         assert response.status_code == 400 and response.json()["code"] == "unknown_format"
 
     @override_settings(REPORTKIT={"MAX_ROWS": {"html": 3}})

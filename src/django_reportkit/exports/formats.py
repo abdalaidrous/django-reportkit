@@ -61,6 +61,10 @@ class ExportFormat:
             from reportkit.exporters.excel import ExcelOptions
 
             return ExcelOptions
+        if self.exporter == "csv":
+            from reportkit.exporters.csv import CsvOptions
+
+            return CsvOptions
         return None
 
     def filename(self, slug):
@@ -76,6 +80,7 @@ FORMATS = {
     "xlsx-data": ExportFormat("xlsx-data", "xlsx", "xlsx", XLSX, _("Excel (data)")),
     "docx": ExportFormat("docx", "docx", "docx", DOCX, _("Word")),
     "html": ExportFormat("html", "html", "html", "text/html; charset=utf-8", _("HTML")),
+    "csv": ExportFormat("csv", "csv", "csv", "text/csv; charset=utf-8", _("CSV")),
 }
 
 
