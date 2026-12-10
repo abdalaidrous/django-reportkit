@@ -42,7 +42,7 @@ class MovementReport(ModelReport):
     model = Movement
     filter_form = MovementFilterForm
     filter_lookups = {"date_from": "date__gte", "account": "account__name"}
-    formats = ("pdf", "xlsx", "xlsx-data", "docx")
+    formats = ("pdf", "xlsx", "xlsx-data", "docx", "csv")
     paginate_by = 50
     permission_required = "ledger.view_movement"
     columns = (
@@ -196,8 +196,12 @@ class MovementReport(ModelReport):
     excel_freeze_header = False    # the header row scrolls with the data
 ```
 
+CSV writes the report table (header, rows, then the totals row) with plain machine-readable values in UTF-8 with a BOM,
+so Excel opens Arabic text correctly; it is offered by default and has no row limit.
+
 For any other option, override `export_options(format_name)` and return
-[`ExcelOptions`](https://pypi.org/project/pyreportkit/) or `PdfOptions` fields; they are merged over the format's
+[`ExcelOptions`](https://pypi.org/project/pyreportkit/), `PdfOptions` or `CsvOptions` (for example
+`{"delimiter": ";", "include_footer": False}`) fields; they are merged over the format's
 defaults. pyreportkit validates the result, so an invalid combination (for example `streaming=True` for the formatted
 "xlsx") raises instead of being corrected. Word and HTML exports take no options.
 
@@ -240,8 +244,8 @@ still narrow the report. One report can choose for itself with `show_filters = T
 REPORTKIT = {
     "PAGINATE_BY": 50,
     "MAX_PAGE_SIZE": 100,                                             # the largest ?page_size=
-    "DIRECT_LIMITS": {"pdf": 2000, "docx": 2000, "xlsx": 20000, "xlsx-data": 100000, "html": 5000},
-    "MAX_ROWS": {"pdf": 50000, "docx": 50000, "xlsx": 100000, "xlsx-data": None, "html": 20000},
+    "DIRECT_LIMITS": {"pdf": 2000, "docx": 2000, "xlsx": 20000, "xlsx-data": 100000, "html": 5000, "csv": 100000},
+    "MAX_ROWS": {"pdf": 50000, "docx": 50000, "xlsx": 100000, "xlsx-data": None, "html": 20000, "csv": None},
     "JOB_BACKEND": "django_reportkit.jobs.backends.ThreadBackend",   # or SyncBackend, CeleryBackend
     "JOB_STORAGE": "default",                                         # a key of settings.STORAGES
     "JOB_DIRECTORY": "reports",

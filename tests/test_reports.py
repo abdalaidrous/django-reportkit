@@ -1,3 +1,4 @@
+import csv
 import io
 from datetime import date, timedelta
 from decimal import Decimal
@@ -9,7 +10,8 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from django_reportkit import ReportParams
+from django_reportkit import Report, ReportParams
+from django_reportkit.exports import FORMATS
 from django_reportkit.errors import ExportTooLargeError, ReportFilterError
 from django_reportkit.jobs.models import ReportJob
 from django_reportkit.jobs.storage import job_storage
@@ -161,6 +163,19 @@ class TestExport:
             book = openpyxl.load_workbook(io.BytesIO(self.download(response)))
             assert book.worksheets[-1].max_row >= 6
 
+    def test_direct_csv_export(self, client, movements):
+        response = client.get(reverse("movement-report-export", kwargs={"format": "csv"}), {"account": "البنك"})
+        assert response.status_code == 200
+        assert response["Content-Type"] == "text/csv; charset=utf-8"
+        assert response["Content-Disposition"].startswith('attachment; filename="movement-report.csv"')
+        rows = list(csv.reader(io.StringIO(self.download(response).decode("utf-8-sig"), newline="")))
+        assert rows[0] == ["رقم السند", "التاريخ", "الحساب", "المبلغ"]
+        assert rows[1][0] == "000001" and rows[-1][0] == "Total"
+
+    def test_csv_is_offered_by_default(self):
+        assert "csv" in Report.formats and FORMATS["csv"].options()["options"].encoding == "utf-8-sig"
+        assert FORMATS["csv"].options({"delimiter": ";"})["options"].delimiter == ";"
+
     def test_direct_pdf_and_word_exports(self, client, movements):
         pytest.importorskip("docx")
         word = self.download(client.get(reverse("movement-report-export", kwargs={"format": "docx"})))
@@ -174,7 +189,7 @@ class TestExport:
         assert self.download(client.get(reverse("movement-report-export", kwargs={"format": "pdf"}))).startswith(b"%PDF")
 
     def test_unknown_format_is_a_friendly_error(self, client, movements):
-        response = client.get(reverse("movement-report-export", kwargs={"format": "csv"}))
+        response = client.get(reverse("movement-report-export", kwargs={"format": "rtf"}))
         assert response.status_code == 400
         assert "Traceback" not in response.content.decode("utf-8")
 

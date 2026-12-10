@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 # The distribution is "django-reportkit"; the import name is "django_reportkit".
 name = "django-reportkit"
-version = "0.3.4"
-description = "Django reports on top of pyreportkit: model reports with filters and totals, paginated previews, and streamed or background exports to PDF, Excel and Word."
+version = "0.4.0"
+description = "Django reports on top of pyreportkit: model reports with filters and totals, paginated previews, and streamed or background exports to PDF, Excel, Word and CSV."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Abdullah Alaidrous" }]
-keywords = ["django", "report", "reporting", "pdf", "excel", "docx", "arabic", "rtl"]
+keywords = ["django", "report", "reporting", "pdf", "excel", "docx", "csv", "arabic", "rtl"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: Django",
@@ -28,7 +28,7 @@ classifiers = [
 ]
 dependencies = [
     "Django>=4.2",
-    "pyreportkit>=0.2.2",  # ExcelOptions(auto_filter, freeze_header) arrive in 0.2.2.
+    "pyreportkit>=0.3.0",  # CsvExporter arrives in 0.3.0.
 ]
 
 [project.optional-dependencies]
